@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pitanguá Cosméticos</title>
+<meta name="description" content="A assistente mostra o catálogo, indica produtos, monta a sacola e fecha o pedido com entrega ou retirada. Demo de chatbot para WhatsApp com loja fictícia.">
+<meta name="theme-color" content="#a3174f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;600&display=swap">
+<style>:root{color-scheme:light;--fundo:#ff9e8c;--fundo-tinta:#4d0b28;--papel:#fffaf7;--tinta:#4d0b28;--barra:#a3174f;--barra-tinta:#fff;--realce:#ffd3cb;--realce-tinta:#4d0b28;--bot:#ffe4dc;--eu:#a3174f;--eu-tinta:#fff;--cartao:#ffe4dc;--cartao-tinta:#4d0b28;--corte:#dc9d93;--acao:#a3174f;--linha:#e9bdb3;--campo:#fff;--foco:#e0562f;--texto:"DM Sans","Helvetica Neue",Arial,sans-serif;--marca:400 20px "DM Serif Display",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--fundo);color:var(--tinta);font:16px/1.45 var(--texto);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.app{height:100vh;height:100dvh;display:flex}
+.vitrine{display:none}
+.chat{flex:1;display:flex;flex-direction:column;background:var(--papel);position:relative;overflow:hidden}
+.topo{display:flex;align-items:center;gap:12px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--barra);color:var(--barra-tinta);z-index:2}
+.avatar{width:44px;height:44px;border-radius:50%;flex:none;overflow:hidden;background:var(--realce)}
+.avatar svg{width:100%;height:100%;display:block}
+.quem{flex:1;line-height:1.2}.quem b{font:var(--marca);font-size:19px;display:block}.quem span{font-size:14px;opacity:.9}
+.topo button{background:none;border:0;width:44px;height:44px;border-radius:50%;padding:11px}
+.topo button:hover{background:rgba(255,255,255,.14)}
+.topo svg.i,.enviar svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#log{flex:1;overflow-y:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+#log>*{flex:none}
+.capa{border-radius:20px;overflow:hidden;margin-bottom:10px;background:var(--barra);color:var(--barra-tinta)}
+.capa svg{display:block;width:100%;height:auto}
+.capa div{padding:12px 16px 14px}.capa b{font:var(--marca);font-size:25px;line-height:1.1;display:block}.capa span{font-size:14px;opacity:.92}
+.m{max-width:84%;align-self:flex-start;background:var(--bot);padding:9px 13px 7px;border-radius:5px 18px 18px 18px;white-space:pre-line;overflow-wrap:anywhere;animation:sobe .22s ease-out}
+.m time{display:block;text-align:right;font-size:13px;opacity:.72;line-height:1.2;margin-top:2px}
+.m.eu{align-self:flex-end;background:var(--eu);color:var(--eu-tinta);border-radius:18px 5px 18px 18px;margin-top:8px}
+.m.nota{align-self:center;background:none;text-align:center;font-size:14px}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}}
+.digita{display:flex;gap:5px;padding:15px 16px}.digita i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35;animation:pisca 1s infinite}.digita i:nth-child(2){animation-delay:.15s}.digita i:nth-child(3){animation-delay:.3s}
+@keyframes pisca{40%{opacity:1}}
+.cartao{width:min(100%,330px);align-self:flex-start;background:var(--cartao);color:var(--cartao-tinta);border-radius:16px;padding:15px 16px;animation:sobe .22s ease-out}
+.cartao h3{margin:0 0 6px;font:var(--marca);font-size:20px;line-height:1.15;display:flex;align-items:center;gap:9px}
+.cartao h3 svg{width:26px;height:26px;flex:none}
+.cartao p{display:flex;justify-content:space-between;gap:16px;margin:0;padding:7px 0;border-top:1px dashed var(--corte)}
+.cartao p span:last-child{text-align:right;font-weight:600}
+.cartao .total{font-size:19px;border-top:2px solid currentColor;margin-top:3px;padding-bottom:0}
+.ficha{width:min(100%,300px);align-self:flex-start;background:var(--cartao);color:var(--cartao-tinta);border-radius:18px;overflow:hidden;animation:sobe .22s ease-out}
+.ficha svg{display:block;width:100%;height:190px}.ficha div{padding:12px 16px 15px}.ficha b{font:var(--marca);font-size:21px;line-height:1.15;display:block}.ficha strong{font-size:18px}.ficha p{margin:3px 0 0}
+.ops{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;animation:sobe .25s ease-out}
+.ops button{min-height:44px;border:1.5px solid var(--acao);background:var(--papel);color:var(--acao);border-radius:22px;padding:7px 16px;font-weight:600;text-align:left;line-height:1.2}
+.ops button:hover{background:var(--acao);color:var(--papel)}
+.ops small{display:block;font-weight:400;font-size:13px;margin-top:2px}
+.ops.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}.ops.horas button{text-align:center;padding:7px 4px;border-radius:12px;font-size:17px}
+.ops.dias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ops.dias button{border-radius:14px}
+.ops.fotos{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:4px 14px 8px;scroll-snap-type:x proximity;scroll-padding:14px}
+.ops.fotos button{flex:none;width:146px;padding:0 0 11px;border:0;border-radius:16px;background:var(--cartao);color:var(--cartao-tinta);overflow:hidden;scroll-snap-align:start;display:flex;flex-direction:column}
+.ops.fotos button span,.ops.fotos button small{padding:0 12px}.ops.fotos button span{margin-top:9px}.ops.fotos button small{font-size:15px;margin-top:auto;padding-top:4px}
+.ops.fotos svg{display:block;width:100%;height:118px}
+.frases{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}.frases::-webkit-scrollbar{display:none}
+.frases button{flex:none;border:0;min-height:44px;border-radius:12px;background:var(--bot);padding:0 14px;font-size:15px}
+form{display:flex;gap:8px;padding:8px 14px max(12px,env(safe-area-inset-bottom))}
+input{flex:1;height:48px;border:1.5px solid var(--linha);border-radius:24px;padding:0 18px;background:var(--campo);color:var(--tinta);-webkit-appearance:none}
+input::placeholder{color:inherit;opacity:.7}
+.enviar{width:48px;height:48px;flex:none;border:0;border-radius:50%;background:var(--acao);color:var(--papel);padding:13px}
+.aviso{font-size:13px;text-align:center;margin:0;padding:0 14px 4px}
+.sem-js{margin:0;padding:12px 14px;background:var(--realce);color:var(--realce-tinta)}
+.folha{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}.folha[hidden]{display:none}
+.folha>div{width:100%;max-height:86%;overflow-y:auto;background:var(--papel);border-radius:22px 22px 0 0;padding:18px 16px 24px}
+.folha h2{font:var(--marca);font-size:23px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.folha h2 button{font:600 16px var(--texto);background:none;border:1.5px solid var(--linha);border-radius:12px;min-height:44px;padding:0 14px}
+.folha dl{margin:0 0 12px}.folha dl div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--linha)}.folha dd{margin:0;font-weight:600;text-align:right}
+.folha p{margin:0 0 8px}.folha pre{margin:0;overflow:auto;max-height:230px;background:#17121c;color:#f3ecf5;border-radius:12px;padding:12px;font:13px/1.5 Menlo,ui-monospace,monospace}
+@media(min-width:860px){
+.app{max-width:1180px;margin:auto;padding:28px;gap:48px;align-items:center}
+.vitrine{display:block;flex:1.15;color:var(--fundo-tinta)}.vitrine svg{display:block;width:100%;height:auto;border-radius:28px}
+.vitrine h1{font:var(--marca);font-size:clamp(38px,4.6vw,58px);line-height:1.04;margin:24px 0 10px}.vitrine p{margin:0;font-size:18px;max-width:46ch}
+.chat{flex:none;width:410px;height:min(800px,calc(100vh - 56px));border-radius:30px;box-shadow:0 24px 60px rgba(0,0,0,.35)}.capa{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="app">
+<section class="vitrine"><svg viewBox="0 0 640 330" role="img" aria-label="Ilustração de cosméticos com pitangas"><defs><linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc0b3"/><stop offset="1" stop-color="#ffdccf"/></linearGradient></defs><path fill="url(#ce)" d="M0 0h640v330H0z"/><circle cx="322" cy="150" r="142" fill="#ff8f7d"/><circle cx="322" cy="150" r="108" fill="#ffa896"/><path fill="#f08c80" d="M0 268h640v62H0z"/>
+<g transform="translate(20 40) rotate(24) scale(1.3)"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g><g transform="translate(620 34) rotate(158) scale(1.3)"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g><g transform="translate(14 120) rotate(-6) scale(1)"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g><g transform="translate(634 124) rotate(190) scale(1)"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g>
+<path d="M120 236v120h132V236z" fill="#e8776d"/><path d="M212.4 236v120h39.6V236z" fill="#c9574f"/><ellipse cx="186" cy="236" rx="66" ry="11.22" fill="#ffb5a8"/><path d="M250 206v120h144V206z" fill="#e8776d"/><path d="M350.8 206v120h43.199999999999996V206z" fill="#c9574f"/><ellipse cx="322" cy="206" rx="72" ry="12.24" fill="#ffb5a8"/><path d="M392 236v120h132V236z" fill="#e8776d"/><path d="M484.4 236v120h39.6V236z" fill="#c9574f"/><ellipse cx="458" cy="236" rx="66" ry="11.22" fill="#ffb5a8"/>
+<g transform="translate(186 178) scale(1.3)"><path d="M-22-6q0-10 13-14h18q13 4 13 14v42q0 8-8 8h-28q-8 0-8-8z" fill="#f08a3c"/><path fill="#fff" opacity=".38" d="M-16-4h7v40h-7z"/><path fill="#3a0a22" opacity=".16" d="M10-19q12 4 12 13v42q0 8-8 8h-4z"/><rect x="-11" y="-32" width="22" height="13" rx="2" fill="#fff7f3"/><path d="M-7-33v-14q0-9 7-9t7 9v14z" fill="#7a163f"/><rect x="-14" y="4" width="28" height="22" rx="2" fill="#fff7f3"/><path d="M-8 12H8M-8 19H3" stroke="#7a163f" stroke-width="2.500"/></g><g transform="translate(300 128) scale(1.75)"><rect x="-23" y="-22" width="46" height="66" rx="9" fill="#b3245c"/><path fill="#fff" opacity=".38" d="M-17-15h8v52h-8z"/><path fill="#3a0a22" opacity=".16" d="M11-22h3q9 0 9 9v48q0 9-9 9h-3z"/><rect x="-10" y="-33" width="20" height="12" rx="3" fill="#7a163f"/><path d="M-3-44h6v12h-6z" fill="#7a163f"/><path d="M-20-50h27q4 0 4 4v3h-24l-7 5z" fill="#7a163f"/><rect x="-15" y="0" width="30" height="24" rx="2" fill="#fff7f3"/><path d="M-9 8H9M-9 15H4" stroke="#7a163f" stroke-width="2.500"/></g><g transform="translate(362 168) scale(0.85)"><path d="M-13-12v-24q2-16 26-20v44z" fill="#c2183f"/><path fill="#fff" opacity=".38" d="M-9-14v-20q1-6 6-9v29z"/><rect x="-16" y="-14" width="32" height="20" fill="#e9b65a"/><path d="M-10-14h6V6h-6z" fill="#f8dc9c"/><rect x="-20" y="5" width="40" height="39" rx="3" fill="#7a163f"/><path d="M-14 9h6v31h-6z" fill="#fff" opacity=".25"/></g><g transform="translate(458 180) scale(1.25)"><path d="M-38 0h76v32q0 12-12 12h-52q-12 0-12-12z" fill="#7fc4b4"/><path fill="#fff" opacity=".38" d="M-31 6h8v30h-8z"/><path fill="#3a0a22" opacity=".16" d="M22 0h16v32q0 12-12 12h-4z"/><rect x="-41" y="-20" width="82" height="22" rx="6" fill="#fff7f3"/><path d="M-41-5h82v1q0 6-6 6h-70q-6 0-6-6z" fill="#e6cfc9"/><rect x="-17" y="11" width="34" height="19" rx="2" fill="#fff7f3"/><path d="M-10 18h20M-10 24H4" stroke="#7a163f" stroke-width="2.500"/></g>
+<g transform="translate(82 284) scale(1.25)"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g><g transform="translate(122 300) scale(0.9)"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g><g transform="translate(560 288) scale(1.3)"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g><g transform="translate(516 304) scale(0.8)"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g></svg><h1>A loja inteira dentro da conversa</h1><p>A assistente mostra o catálogo, indica produtos, monta a sacola e fecha o pedido com entrega ou retirada.</p></section>
+<main class="chat">
+<header class="topo"><div class="avatar"><svg viewBox="0 0 160 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffd3cb" d="M-60-60h280v240H-60z"/><circle cx="80" cy="56" r="46" fill="#ffe9e2"/><path fill="#f5a99f" d="M-60 104h280v80H-60z"/><ellipse cx="86" cy="107" rx="42" ry="5" fill="#d9776f"/><g transform="translate(80 62)"><path d="M-13-12v-24q2-16 26-20v44z" fill="#c2183f"/><path fill="#fff" opacity=".38" d="M-9-14v-20q1-6 6-9v29z"/><rect x="-16" y="-14" width="32" height="20" fill="#e9b65a"/><path d="M-10-14h6V6h-6z" fill="#f8dc9c"/><rect x="-20" y="5" width="40" height="39" rx="3" fill="#7a163f"/><path d="M-14 9h6v31h-6z" fill="#fff" opacity=".25"/></g></svg></div><div class="quem"><b>Pitanguá Cosméticos</b><span>Assistente virtual</span></div>
+<button id="ver" type="button" aria-label="Ver bastidores" title="Bastidores"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></button>
+<button id="zera" type="button" aria-label="Recomeçar conversa" title="Recomeçar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></svg></button></header>
+<noscript><p class="sem-js">Esta prévia não roda a conversa. Abra o arquivo no navegador ou pelo link do site.</p></noscript>
+<div id="log" role="log" aria-live="polite"><div class="capa"><svg viewBox="0 0 640 330" role="img" aria-label="Ilustração de cosméticos com pitangas"><defs><linearGradient id="ce-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc0b3"/><stop offset="1" stop-color="#ffdccf"/></linearGradient></defs><path fill="url(#ce-c)" d="M0 0h640v330H0z"/><circle cx="322" cy="150" r="142" fill="#ff8f7d"/><circle cx="322" cy="150" r="108" fill="#ffa896"/><path fill="#f08c80" d="M0 268h640v62H0z"/>
+<g transform="translate(20 40) rotate(24) scale(1.3)"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g><g transform="translate(620 34) rotate(158) scale(1.3)"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g><g transform="translate(14 120) rotate(-6) scale(1)"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g><g transform="translate(634 124) rotate(190) scale(1)"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g>
+<path d="M120 236v120h132V236z" fill="#e8776d"/><path d="M212.4 236v120h39.6V236z" fill="#c9574f"/><ellipse cx="186" cy="236" rx="66" ry="11.22" fill="#ffb5a8"/><path d="M250 206v120h144V206z" fill="#e8776d"/><path d="M350.8 206v120h43.199999999999996V206z" fill="#c9574f"/><ellipse cx="322" cy="206" rx="72" ry="12.24" fill="#ffb5a8"/><path d="M392 236v120h132V236z" fill="#e8776d"/><path d="M484.4 236v120h39.6V236z" fill="#c9574f"/><ellipse cx="458" cy="236" rx="66" ry="11.22" fill="#ffb5a8"/>
+<g transform="translate(186 178) scale(1.3)"><path d="M-22-6q0-10 13-14h18q13 4 13 14v42q0 8-8 8h-28q-8 0-8-8z" fill="#f08a3c"/><path fill="#fff" opacity=".38" d="M-16-4h7v40h-7z"/><path fill="#3a0a22" opacity=".16" d="M10-19q12 4 12 13v42q0 8-8 8h-4z"/><rect x="-11" y="-32" width="22" height="13" rx="2" fill="#fff7f3"/><path d="M-7-33v-14q0-9 7-9t7 9v14z" fill="#7a163f"/><rect x="-14" y="4" width="28" height="22" rx="2" fill="#fff7f3"/><path d="M-8 12H8M-8 19H3" stroke="#7a163f" stroke-width="2.500"/></g><g transform="translate(300 128) scale(1.75)"><rect x="-23" y="-22" width="46" height="66" rx="9" fill="#b3245c"/><path fill="#fff" opacity=".38" d="M-17-15h8v52h-8z"/><path fill="#3a0a22" opacity=".16" d="M11-22h3q9 0 9 9v48q0 9-9 9h-3z"/><rect x="-10" y="-33" width="20" height="12" rx="3" fill="#7a163f"/><path d="M-3-44h6v12h-6z" fill="#7a163f"/><path d="M-20-50h27q4 0 4 4v3h-24l-7 5z" fill="#7a163f"/><rect x="-15" y="0" width="30" height="24" rx="2" fill="#fff7f3"/><path d="M-9 8H9M-9 15H4" stroke="#7a163f" stroke-width="2.500"/></g><g transform="translate(362 168) scale(0.85)"><path d="M-13-12v-24q2-16 26-20v44z" fill="#c2183f"/><path fill="#fff" opacity=".38" d="M-9-14v-20q1-6 6-9v29z"/><rect x="-16" y="-14" width="32" height="20" fill="#e9b65a"/><path d="M-10-14h6V6h-6z" fill="#f8dc9c"/><rect x="-20" y="5" width="40" height="39" rx="3" fill="#7a163f"/><path d="M-14 9h6v31h-6z" fill="#fff" opacity=".25"/></g><g transform="translate(458 180) scale(1.25)"><path d="M-38 0h76v32q0 12-12 12h-52q-12 0-12-12z" fill="#7fc4b4"/><path fill="#fff" opacity=".38" d="M-31 6h8v30h-8z"/><path fill="#3a0a22" opacity=".16" d="M22 0h16v32q0 12-12 12h-4z"/><rect x="-41" y="-20" width="82" height="22" rx="6" fill="#fff7f3"/><path d="M-41-5h82v1q0 6-6 6h-70q-6 0-6-6z" fill="#e6cfc9"/><rect x="-17" y="11" width="34" height="19" rx="2" fill="#fff7f3"/><path d="M-10 18h20M-10 24H4" stroke="#7a163f" stroke-width="2.500"/></g>
+<g transform="translate(82 284) scale(1.25)"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g><g transform="translate(122 300) scale(0.9)"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g><g transform="translate(560 288) scale(1.3)"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g><g transform="translate(516 304) scale(0.8)"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g></svg><div><b>Beleza com cor de fruta</b><span>A assistente mostra o catálogo, indica produtos, monta a sacola e fecha o pedido com entrega ou retirada.</span></div></div></div>
+<div class="frases" id="frases"><button type="button">Tenho pele oleosa</button><button type="button">Quero 2 batons</button><button type="button">Algo pra frizz</button><button type="button">Tem entrega?</button></div>
+<form id="f"><input id="txt" autocomplete="off" maxlength="300" placeholder="Escreva uma mensagem" aria-label="Mensagem"><button class="enviar" aria-label="Enviar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button></form>
+<p class="aviso">Demonstração com loja fictícia</p>
+<div class="folha" id="folha" role="dialog" aria-label="Bastidores" hidden><div><h2>Bastidores<button id="fecha" type="button">Fechar</button></h2><dl id="info"></dl><p>Última resposta, no formato da API oficial do WhatsApp:</p><pre id="json" tabindex="0"></pre></div></div>
+</main></div>
+<script>
+// Traduz a resposta do bot para o formato da WhatsApp Cloud API.
+// Até 3 opções curtas viram botões; o resto vira lista (limites da Meta).
+(function (root, f) {
+  if (typeof module === 'object' && module.exports) module.exports = f; else root.paraWhatsApp = f;
+})(typeof self !== 'undefined' ? self : this, function (para, m) {
+  const base = { messaging_product: 'whatsapp', recipient_type: 'individual', to: para };
+  const ops = m.opcoes || [];
+  if (!ops.length) return { ...base, type: 'text', text: { body: m.texto } };
+  const botoes = ops.length <= 3 && ops.every(o => o.titulo.length <= 20 && !o.detalhe);
+  const interactive = botoes
+    ? { type: 'button', body: { text: m.texto }, action: { buttons: ops.map(o =>
+        ({ type: 'reply', reply: { id: o.id, title: o.titulo } })) } }
+    : { type: 'list', body: { text: m.texto }, action: { button: m.botaoLista || 'Ver opções', sections: [{ title: 'Opções',
+        rows: ops.map(o => ({ id: o.id, title: o.titulo, ...(o.detalhe && { description: o.detalhe }) })) }] } };
+  return { ...base, type: 'interactive', interactive };
+});
+// Cérebro do bot da loja de cosméticos: catálogo, indicação, sacola e pedido.
+(function (root, fabrica) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica();
+  else root.Cosmeticos = fabrica();
+})(typeof self !== 'undefined' ? self : this, function () {
+  // ---------- Dados do negócio: mude aqui para outro cliente ----------
+  const LOJA = {
+    nome: 'Pitanguá Cosméticos',
+    endereco: 'Avenida das Acácias, 555, Centro',
+    frete: 12, freteGratis: 150,
+    categorias: { rosto: 'Rosto', cabelo: 'Cabelo', make: 'Maquiagem' },
+    produtos: [
+      { id: 'gel', cat: 'rosto', nome: 'Sabonete facial em gel', preco: 39, arte: 'pump', cor: '#7fc4b4', sobre: 'Limpa sem repuxar, pra usar de manhã e à noite.', palavras: /\bsabonete|\bgel\b/ },
+      { id: 'serum', cat: 'rosto', nome: 'Sérum de vitamina C', preco: 79, arte: 'gotas', cor: '#f08a3c', sobre: 'Textura leve, pra usar antes do hidratante.', palavras: /\bseru[mn]|\bvitamina c\b/ },
+      { id: 'hidra', cat: 'rosto', nome: 'Hidratante facial leve', preco: 59, arte: 'pote', cor: '#f3a6b8', sobre: 'Toque seco e absorção rápida.', palavras: /\bhidratante/ },
+      { id: 'solar', cat: 'rosto', nome: 'Protetor solar FPS 50', preco: 69, arte: 'tubo', cor: '#f5c542', sobre: 'Uso diário, sem deixar a pele branca.', palavras: /\bprotetor|\bsolar\b|\bfps\b/ },
+      { id: 'shampoo', cat: 'cabelo', nome: 'Shampoo nutritivo', preco: 42, arte: 'pump', cor: '#b98ad1', sobre: 'Limpeza suave pro dia a dia.', palavras: /\b(shampoo|xampu)/ },
+      { id: 'capilar', cat: 'cabelo', nome: 'Máscara capilar', preco: 55, arte: 'pote', cor: '#8c5a3c', sobre: 'Tratamento semanal pra fios ressecados.', palavras: /\bmascara(?! (de|pra|para) cilios)/ },
+      { id: 'oleo', cat: 'cabelo', nome: 'Óleo finalizador', preco: 48, arte: 'gotas', cor: '#d9a02b', sobre: 'Dá brilho e ajuda a controlar o frizz.', palavras: /\boleo\b|\bfinalizador/ },
+      { id: 'batom', cat: 'make', nome: 'Batom cremoso', preco: 35, arte: 'batom', cor: '#c2183f', sobre: 'Cor intensa e confortável, no tom cereja.', palavras: /\bbato(m|ns)\b/ },
+      { id: 'base', cat: 'make', nome: 'Base líquida', preco: 72, arte: 'tubo', cor: '#c98f6b', sobre: 'Cobertura média com acabamento natural.', palavras: /\bbase\b/ },
+      { id: 'cilios', cat: 'make', nome: 'Máscara de cílios', preco: 45, arte: 'cilios', cor: '#3a2140', sobre: 'Define e alonga sem empelotar.', palavras: /\bcilios\b|\brimel\b/ },
+    ],
+    // Perguntas do "me ajuda a escolher"
+    indica: {
+      rosto: [['oleosa', 'Pele oleosa', ['gel', 'hidra', 'solar']], ['seca', 'Pele seca', ['hidra', 'serum', 'solar']], ['mista', 'Pele mista', ['gel', 'serum', 'solar']]],
+      cabelo: [['ressecado', 'Fios ressecados', ['capilar', 'shampoo']], ['frizz', 'Muito frizz', ['oleo', 'capilar']], ['rotina', 'Cuidado diário', ['shampoo', 'oleo']]],
+    },
+  };
+
+  const limpa = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const reais = v => 'R$ ' + v + ',00';
+  const produto = id => LOJA.produtos.find(p => p.id === id);
+  const NUM = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5 };
+
+  function criaBot({ registros = [], salvar = () => {} } = {}) {
+    const sessoes = new Map();
+    const nova = () => ({ etapa: 'novo', sacola: {} });
+    const soma = s => Object.entries(s.sacola).reduce((t, [id, q]) => t + produto(id).preco * q, 0);
+    const linhas = s => Object.entries(s.sacola).map(([id, q]) => [q + 'x ' + produto(id).nome, reais(produto(id).preco * q)]);
+    const temItem = s => Object.keys(s.sacola).length > 0;
+    const emTexto = l => l.map(x => x.join(': ')).join('\n');
+    const vitrine = ids => ids.map(produto).map(p => ({ id: 'prod:' + p.id, titulo: p.nome, detalhe: reais(p.preco), arte: p.arte, cor: p.cor }));
+
+    function menu(s, texto) {
+      s.etapa = 'menu';
+      return { texto, botaoLista: 'Ver opções', opcoes: [
+        { id: 'catalogo', titulo: 'Ver produtos' },
+        { id: 'ajuda', titulo: 'Me ajuda a escolher' },
+        { id: 'sacola', titulo: 'Minha sacola' },
+        { id: 'entrega', titulo: 'Entrega e pagamento' },
+        { id: 'humano', titulo: 'Falar com atendente' },
+      ] };
+    }
+    const catalogo = s => { s.etapa = 'catalogo'; return { texto: 'O que você quer ver?',
+      opcoes: Object.entries(LOJA.categorias).map(([id, t]) => ({ id: 'cat:' + id, titulo: t })) }; };
+    function sacola(s, aviso = '') {
+      if (!temItem(s)) return menu(s, aviso + 'Sua sacola está vazia. Quer ver os produtos?');
+      s.etapa = 'sacola';
+      const l = linhas(s);
+      return { texto: aviso + 'Sua sacola:\n' + emTexto(l) + '\nTotal: ' + reais(soma(s)),
+        cartao: { titulo: aviso.trim() || 'Sua sacola', linhas: l, total: reais(soma(s)) },
+        opcoes: [{ id: 'fechar', titulo: 'Fechar pedido' }, { id: 'catalogo', titulo: 'Ver mais produtos' }, { id: 'esvaziar', titulo: 'Esvaziar sacola' }] };
+    }
+    function poe(s, ids, q) {
+      ids.forEach(id => { s.sacola[id] = Math.min(20, (s.sacola[id] || 0) + q); });
+      return sacola(s, ids.length > 1 || q > 1 ? 'Itens adicionados! ' : produto(ids[0]).nome + ' adicionado! ');
+    }
+    function confirmar(s) {
+      s.etapa = 'confirmar';
+      const frete = s.retirar || soma(s) >= LOJA.freteGratis ? 0 : LOJA.frete;
+      const l = [...linhas(s), s.retirar ? ['Retirada', LOJA.endereco] : ['Entrega em ' + s.endereco, frete ? reais(frete) : 'grátis']];
+      s.total = soma(s) + frete;
+      return { texto: 'Confere o pedido:\n' + emTexto(l) + '\nTotal: ' + reais(s.total),
+        cartao: { titulo: 'Confere o pedido', linhas: l, total: reais(s.total) },
+        opcoes: [{ id: 'sim', titulo: 'Confirmar pedido' }, { id: 'sacola', titulo: 'Voltar à sacola' }, { id: 'esvaziar', titulo: 'Desistir' }] };
+    }
+
+    function achaOpcao(s, t) {
+      const ops = s.opcoes || [];
+      const o = ops.find(x => limpa(x.titulo) === t) || (/^\d{1,2}$/.test(t) && ops[t - 1]);
+      if (o) return o.id;
+      if (s.etapa === 'confirmar' && /^(sim|s|isso|pode|confirm\w*|ok|blz|beleza|fechado)\b/.test(t)) return 'sim';
+      if (s.etapa === 'confirmar' && /^(nao|n)\b/.test(t)) return 'sacola';
+      if (/^(menu|voltar|inicio|sair)$/.test(t)) return 'menu';
+      if (/\b(atendente|humano|pessoa)\b/.test(t)) return 'humano';
+      if (/\b(esvazi\w*|limpar|cancel\w*|desist\w*)\b/.test(t)) return 'esvaziar';
+      if (/\b(fechar|finalizar)\b/.test(t)) return 'fechar';
+      if (s.etapa === 'endereco') return null; // o texto é o endereço
+      if (/\b(sacola|carrinho)\b/.test(t)) return 'sacola';
+      if (/\b(entreg\w*|frete|pix|cartao|pagamento|endereco|onde)\b/.test(t)) return 'entrega';
+      return null;
+    }
+
+    function responde(cliente, entrada, nome) {
+      const s = sessoes.get(cliente) || nova();
+      sessoes.set(cliente, s);
+      const t = limpa(entrada.texto || '');
+      const id = entrada.id || achaOpcao(s, t);
+      const [tipo, valor, extra] = String(id || '').split(':');
+
+      if (s.etapa === 'humano' && id !== 'menu') return [];
+      if (id === 'menu') return [menu(s, 'Como posso ajudar?')];
+      if (id === 'humano') { s.etapa = 'humano'; return [{ texto: 'Certo, vou chamar uma atendente e paro de responder por aqui. Pra voltar pro bot, escreva "menu".' }]; }
+      if (id === 'catalogo') return [catalogo(s)];
+      if (id === 'sacola') return [sacola(s)];
+      if (id === 'esvaziar') { s.sacola = {}; return [menu(s, 'Pronto, sacola vazia. Posso ajudar com outra coisa?')]; }
+      if (id === 'entrega') return [menu(s, 'Entrega na cidade por ' + reais(LOJA.frete) + ', grátis a partir de ' + reais(LOJA.freteGratis) + '. Também dá pra retirar na loja: ' + LOJA.endereco + '.\nPagamento por Pix ou cartão, ao receber.')];
+      if (tipo === 'cat' && LOJA.categorias[valor]) {
+        s.etapa = 'catalogo';
+        return [{ texto: LOJA.categorias[valor] + ': toque em um produto pra ver mais.', botaoLista: 'Ver produtos', opcoes: vitrine(LOJA.produtos.filter(p => p.cat === valor).map(p => p.id)) }];
+      }
+      if (id === 'ajuda') { s.etapa = 'indicacao'; return [{ texto: 'Claro! É pra qual cuidado?', opcoes: [{ id: 'area:rosto', titulo: 'Rosto' }, { id: 'area:cabelo', titulo: 'Cabelo' }, { id: 'cat:make', titulo: 'Maquiagem' }] }]; }
+      if (tipo === 'area' && LOJA.indica[valor]) {
+        s.etapa = 'indicacao';
+        return [{ texto: valor === 'rosto' ? 'Como é a sua pele?' : 'O que o seu cabelo mais precisa?', opcoes: LOJA.indica[valor].map(x => ({ id: 'ind:' + valor + ':' + x[0], titulo: x[1] })) }];
+      }
+      const indica = (area, qual) => {
+        const x = LOJA.indica[area].find(y => y[0] === qual);
+        s.etapa = 'indicacao';
+        return [{ texto: 'Pra ' + x[1].toLowerCase() + ', eu começaria por estes:', botaoLista: 'Ver indicações', opcoes: vitrine(x[2]) }];
+      };
+      if (tipo === 'ind' && LOJA.indica[valor]?.some(y => y[0] === extra)) return indica(valor, extra);
+      if (tipo === 'add' && produto(valor)) return [poe(s, [valor], 1)];
+      const ficha = p => { s.etapa = 'produto'; return [{ texto: p.nome + ', ' + reais(p.preco) + '\n' + p.sobre, produto: p,
+        opcoes: [{ id: 'add:' + p.id, titulo: 'Pôr na sacola' }, { id: 'cat:' + p.cat, titulo: 'Ver parecidos' }, { id: 'sacola', titulo: 'Minha sacola' }] }]; };
+      if (tipo === 'prod' && produto(valor)) return ficha(produto(valor));
+      if (id === 'fechar') {
+        if (!temItem(s)) return [sacola(s)];
+        s.etapa = 'recebe';
+        return [{ texto: 'Como você quer receber?', opcoes: [{ id: 'levar', titulo: 'Entrega' }, { id: 'retirar', titulo: 'Retirar na loja' }] }];
+      }
+      if ((id === 'levar' || id === 'retirar') && temItem(s)) {
+        s.retirar = id === 'retirar';
+        if (s.retirar) return [confirmar(s)];
+        s.etapa = 'endereco';
+        return [{ texto: 'Me manda o endereço: rua, número e bairro.' }];
+      }
+      if (id === 'sim' && s.etapa === 'confirmar' && temItem(s)) {
+        const numero = 1001 + registros.length;
+        registros.push({ numero, cliente, nome: nome || '', itens: { ...s.sacola }, entrega: s.retirar ? 'retirada' : s.endereco, total: s.total });
+        salvar(registros);
+        const l = [['Total', reais(s.total)], s.retirar ? ['Retirada', LOJA.endereco] : ['Entrega', s.endereco], ['Pagamento', 'Pix ou cartão, ao receber']];
+        s.sacola = {}; s.etapa = 'menu';
+        return [{ texto: 'Pedido ' + numero + ' confirmado!\n' + emTexto(l), cartao: { feito: true, titulo: 'Pedido ' + numero + ' confirmado', linhas: l },
+          opcoes: [{ id: 'catalogo', titulo: 'Ver mais produtos' }, { id: 'menu', titulo: 'Voltar ao menu' }] }];
+      }
+      if (s.etapa === 'endereco') {
+        if (t.length < 8 || !/\d/.test(t)) return [{ texto: 'Preciso da rua, do número e do bairro. Exemplo: Rua das Flores, 120, Centro.' }];
+        s.endereco = entrada.texto.trim().slice(0, 120);
+        return [confirmar(s)];
+      }
+
+      // Frase livre: acha produtos citados e o que a pessoa quer fazer com eles
+      let achados = LOJA.produtos.filter(p => p.palavras.test(t)).map(p => p.id);
+      if (achados.includes('cilios') && achados.includes('capilar') && !/capilar|cabelo/.test(t)) achados = achados.filter(x => x !== 'capilar');
+      if (achados.length) {
+        if (/\b(tira\w*|remov\w*)\b/.test(t)) { achados.forEach(x => delete s.sacola[x]); return [sacola(s, 'Tirei da sacola. ')]; }
+        const q = t.match(/\b([1-9]\d?|uma?|dois|duas|tres|quatro|cinco)\b/);
+        if (/\b(quero|queria|adicion\w*|coloca\w*|bota\w*|poe|manda\w*|levar?|compra\w*)\b/.test(t))
+          return [poe(s, achados, achados.length === 1 && q && !/\bfps\b/.test(t) ? NUM[q[1]] || +q[1] : 1)];
+        if (achados.length === 1) return ficha(produto(achados[0]));
+        return [{ texto: 'Encontrei estes:', botaoLista: 'Ver produtos', opcoes: vitrine(achados) }];
+      }
+      if (/\boleosa/.test(t)) return indica('rosto', 'oleosa');
+      if (/\bmista/.test(t)) return indica('rosto', 'mista');
+      if (/pele.*\bseca|\bseca\b.*pele/.test(t)) return indica('rosto', 'seca');
+      if (/\bfrizz/.test(t)) return indica('cabelo', 'frizz');
+      if (/\bressecad|cabelo.*\bseco/.test(t)) return indica('cabelo', 'ressecado');
+      if (/\b(maquiagem|make)\b/.test(t)) return responde(cliente, { id: 'cat:make' }, nome);
+      if (/\bcabelo/.test(t)) return responde(cliente, { id: 'cat:cabelo' }, nome);
+      if (/\b(rosto|pele|skincare)\b/.test(t)) return responde(cliente, { id: 'cat:rosto' }, nome);
+      if (/\b(produto|catalogo|preco|quanto|valor)/.test(t)) return [catalogo(s)];
+      if (/\b(indica|ajuda|sugest|escolher)/.test(t)) return responde(cliente, { id: 'ajuda' }, nome);
+      if (/\b(obrigad\w*|valeu|vlw)\b/.test(t)) return [{ texto: 'Por nada! Se precisar, é só chamar.' }];
+      if (s.etapa === 'novo' || /^(oi|ola|opa|eai|e ai|bom dia|boa tarde|boa noite)\b/.test(t))
+        return [menu(s, 'Oi' + (nome ? ', ' + nome : '') + '! Aqui é a assistente virtual da ' + LOJA.nome + '. O que você procura hoje?')];
+      return [menu(s, 'Não entendi. Escolha uma opção ou escreva algo como "quero 2 batons".')];
+    }
+
+    return {
+      registros,
+      sessao: c => sessoes.get(c) || nova(),
+      resumo(c) {
+        const s = this.sessao(c), n = Object.values(s.sacola).reduce((a, b) => a + b, 0);
+        return [['Itens na sacola', n && String(n)], ['Subtotal', n && reais(soma(s))],
+          ['Recebimento', s.retirar ? 'Retirada' : s.endereco], ['Pedidos feitos', registros.length && String(registros.length)]];
+      },
+      responde(cliente, entrada, nome) {
+        const r = responde(cliente, entrada, nome), u = r[r.length - 1];
+        if (u) sessoes.get(cliente).opcoes = u.opcoes || [];
+        return r;
+      },
+    };
+  }
+  return { LOJA, criaBot };
+});
+function frasco(tipo, c) {
+  const luz = '<path fill="#fff" opacity=".38" d="', esc = '<path fill="#3a0a22" opacity=".16" d="';
+  return {
+    pump: `<rect x="-23" y="-22" width="46" height="66" rx="9" fill="${c}"/>${luz}M-17-15h8v52h-8z"/>${esc}M11-22h3q9 0 9 9v48q0 9-9 9h-3z"/><rect x="-10" y="-33" width="20" height="12" rx="3" fill="#7a163f"/><path d="M-3-44h6v12h-6z" fill="#7a163f"/><path d="M-20-50h27q4 0 4 4v3h-24l-7 5z" fill="#7a163f"/><rect x="-15" y="0" width="30" height="24" rx="2" fill="#fff7f3"/><path d="M-9 8H9M-9 15H4" stroke="#7a163f" stroke-width="2.500"/>`,
+    gotas: `<path d="M-22-6q0-10 13-14h18q13 4 13 14v42q0 8-8 8h-28q-8 0-8-8z" fill="${c}"/>${luz}M-16-4h7v40h-7z"/>${esc}M10-19q12 4 12 13v42q0 8-8 8h-4z"/><rect x="-11" y="-32" width="22" height="13" rx="2" fill="#fff7f3"/><path d="M-7-33v-14q0-9 7-9t7 9v14z" fill="#7a163f"/><rect x="-14" y="4" width="28" height="22" rx="2" fill="#fff7f3"/><path d="M-8 12H8M-8 19H3" stroke="#7a163f" stroke-width="2.500"/>`,
+    pote: `<path d="M-38 0h76v32q0 12-12 12h-52q-12 0-12-12z" fill="${c}"/>${luz}M-31 6h8v30h-8z"/>${esc}M22 0h16v32q0 12-12 12h-4z"/><rect x="-41" y="-20" width="82" height="22" rx="6" fill="#fff7f3"/><path d="M-41-5h82v1q0 6-6 6h-70q-6 0-6-6z" fill="#e6cfc9"/><rect x="-17" y="11" width="34" height="19" rx="2" fill="#fff7f3"/><path d="M-10 18h20M-10 24H4" stroke="#7a163f" stroke-width="2.500"/>`,
+    tubo: `<path d="M-21-48h42l-5 74h-32z" fill="${c}"/><path d="M-22-54h44v9h-44z" fill="${c}"/>${esc}M-22-54h44v9h-44z"/>${luz}M-14-40h7l3 62h-7z"/><rect x="-16" y="26" width="32" height="18" rx="4" fill="#7a163f"/><path d="M-10-26h20v30h-20z" fill="#fff7f3"/><path d="M-5-18H5M-5-11H2" stroke="#7a163f" stroke-width="2.500"/>`,
+    batom: `<path d="M-13-12v-24q2-16 26-20v44z" fill="${c}"/>${luz}M-9-14v-20q1-6 6-9v29z"/><rect x="-16" y="-14" width="32" height="20" fill="#e9b65a"/><path d="M-10-14h6V6h-6z" fill="#f8dc9c"/><rect x="-20" y="5" width="40" height="39" rx="3" fill="#7a163f"/><path d="M-14 9h6v31h-6z" fill="#fff" opacity=".25"/>`,
+    cilios: `<g transform="translate(-16 0)"><rect x="-11" y="-20" width="22" height="64" rx="6" fill="${c}"/><path d="M-7-14h5v52h-5z" fill="#fff" opacity=".25"/><rect x="-11" y="-20" width="22" height="7" fill="#e9b65a"/></g><g transform="translate(20 0) rotate(10)"><rect x="-10" y="4" width="20" height="40" rx="6" fill="${c}"/><rect x="-10" y="4" width="20" height="6" fill="#e9b65a"/><path d="M-1.500-20h3V5h-3z" fill="#9a8a9c"/><path d="M-6-52q6-6 12 0l2 30q-8 6-16 0z" fill="#1d0f22"/><path d="M-9-46H9M-10-39h20M-10-32h20M-10-25h20" stroke="#1d0f22" stroke-width="2.500"/></g>`,
+  }[tipo] || '';
+}
+function arteCosmeticos(tipo, cor) {
+  return `<svg viewBox="0 0 160 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffd3cb" d="M-60-60h280v240H-60z"/><circle cx="80" cy="56" r="46" fill="#ffe9e2"/><path fill="#f5a99f" d="M-60 104h280v80H-60z"/><ellipse cx="86" cy="107" rx="42" ry="5" fill="#d9776f"/><g transform="translate(80 62)">${frasco(tipo, cor)}</g></svg>`;
+}
+// Cena da capa: produtos sobre pedestais, com pitangas e folhas
+function cenaCosmeticos() {
+  const p = (x, y, e, t, c) => `<g transform="translate(${x} ${y}) scale(${e})">${frasco(t, c)}</g>`;
+  const ped = (x, y, w) => `<path d="M${x - w} ${y}v120h${2 * w}V${y}z" fill="#e8776d"/><path d="M${x + w * .4} ${y}v120h${w * .6}V${y}z" fill="#c9574f"/><ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .17}" fill="#ffb5a8"/>`;
+  const fruta = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})"><path d="M0-22q-3-14 6-24" stroke="#3f6b3a" stroke-width="3" fill="none"/><circle r="21" fill="#d3202f"/><path d="M-9-19Q-20 0-8 19M9-19Q20 0 8 19M0-21v42" stroke="#9c1022" stroke-width="3" fill="none"/><circle cx="-8" cy="-8" r="4.500" fill="#fff" opacity=".6"/></g>`;
+  const folha = (x, y, r, e) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${e})"><path d="M0 0Q30-46 104-34 74 22 0 0z" fill="#4e8a4a"/><path d="M0 0Q46-18 104-34 74 22 0 0z" fill="#386b3b"/></g>`;
+  return `<svg viewBox="0 0 640 330" role="img" aria-label="Ilustração de cosméticos com pitangas"><defs><linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc0b3"/><stop offset="1" stop-color="#ffdccf"/></linearGradient></defs><path fill="url(#ce)" d="M0 0h640v330H0z"/><circle cx="322" cy="150" r="142" fill="#ff8f7d"/><circle cx="322" cy="150" r="108" fill="#ffa896"/><path fill="#f08c80" d="M0 268h640v62H0z"/>
+${folha(20, 40, 24, 1.3)}${folha(620, 34, 158, 1.3)}${folha(14, 120, -6, 1)}${folha(634, 124, 190, 1)}
+${ped(186, 236, 66)}${ped(322, 206, 72)}${ped(458, 236, 66)}
+${p(186, 178, 1.3, 'gotas', '#f08a3c')}${p(300, 128, 1.75, 'pump', '#b3245c')}${p(362, 168, .85, 'batom', '#c2183f')}${p(458, 180, 1.25, 'pote', '#7fc4b4')}
+${fruta(82, 284, 1.25)}${fruta(122, 300, .9)}${fruta(560, 288, 1.3)}${fruta(516, 304, .8)}</svg>`;
+}
+// Tela da demo. Recebe o bot, os desenhos e as frases de exemplo da página.
+function iniciaDemo({ criar, arte, abertura }) {
+  const $ = i => document.getElementById(i), EU = '5500000000000';
+  const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const log = $('log'), capa = log.querySelector('.capa');
+  let bot, rodada = 0, fila = Promise.resolve(), ultimas = [];
+  const el = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto) e.textContent = texto; return e; };
+  const desenho = (nome, cor) => { const d = el('div'); d.innerHTML = arte(nome, cor); return d.firstElementChild; };
+  const desce = () => { log.scrollTop = log.scrollHeight; };
+  const espera = ms => new Promise(ok => setTimeout(ok, calmo ? 0 : ms));
+
+  function balao(texto, classe) {
+    const m = el('div', 'm ' + (classe || ''), texto);
+    if (classe !== 'nota') m.append(el('time', '', new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })));
+    log.append(m);
+  }
+  function cartao(c) {
+    const d = el('div', 'cartao'), h = el('h3');
+    if (c.feito) h.innerHTML = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="var(--acao)"/><path d="M7 13.5l4 4 8-8.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    h.append(c.titulo); d.append(h);
+    const linha = (a, b, k) => { const p = el('p', k); p.append(el('span', '', a), el('span', '', b)); d.append(p); };
+    c.linhas.forEach(l => linha(l[0], l[1]));
+    if (c.total) linha('Total', c.total, 'total');
+    log.append(d);
+  }
+  function ficha(p) {
+    const d = el('div', 'ficha'), t = el('div');
+    t.append(el('b', '', p.nome), el('strong', '', 'R$ ' + p.preco + ',00'), el('p', '', p.sobre));
+    d.append(desenho(p.arte, p.cor), t); log.append(d);
+  }
+  function opcoes(lista) {
+    const tipo = lista[0].arte ? 'fotos' : /^hora:/.test(lista[0].id) ? 'horas' : /^dia:/.test(lista[0].id) ? 'dias' : '';
+    const d = el('div', 'ops ' + tipo);
+    lista.forEach(o => {
+      const b = el('button'); b.type = 'button';
+      if (o.arte) b.append(desenho(o.arte, o.cor));
+      b.append(el('span', '', o.titulo));
+      if (o.detalhe) b.append(el('small', '', o.detalhe));
+      b.onclick = () => fala({ id: o.id, texto: o.titulo });
+      d.append(b);
+    });
+    log.append(d);
+  }
+  function mostra(r) {
+    if (r.produto) ficha(r.produto); else if (r.cartao) cartao(r.cartao); else balao(r.texto);
+    if (r.cartao && r.opcoes && r.opcoes.length > 3) balao('Posso ajudar com mais alguma coisa?');
+    if (r.opcoes) opcoes(r.opcoes);
+    desce();
+  }
+  function fala(entrada, rapido) {
+    const minha = rodada;
+    log.querySelectorAll('.ops').forEach(e => e.remove());
+    balao(entrada.texto, 'eu'); desce();
+    const rs = bot.responde(EU, entrada);
+    ultimas = rs;
+    fila = fila.then(async () => {
+      if (minha !== rodada) return;
+      if (rs.length && !rapido) {
+        const d = el('div', 'm digita'); d.innerHTML = '<i></i><i></i><i></i>'; log.append(d); desce();
+        await espera(650); d.remove();
+        if (minha !== rodada) return;
+      }
+      log.querySelectorAll('.ops').forEach(e => e.remove());
+      if (!rs.length) balao('O bot parou porque um atendente assumiu. Escreva "menu" para voltar.', 'nota');
+      rs.forEach(mostra); desce();
+    });
+  }
+  function comeca() {
+    rodada++; bot = criar();
+    log.replaceChildren(capa);
+    abertura.forEach(t => fala({ texto: t }, true));
+    fila.then(() => { log.scrollTop = 0; });
+  }
+  $('f').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); if (t) { $('txt').value = ''; fala({ texto: t }); } };
+  $('frases').onclick = e => { const b = e.target.closest('button'); if (b) fala({ texto: b.textContent }); };
+  $('zera').onclick = comeca;
+  $('ver').onclick = () => {
+    $('info').replaceChildren(...bot.resumo(EU).map(([k, v]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v || 'ainda não')); return d; }));
+    $('json').textContent = ultimas.map(r => JSON.stringify(paraWhatsApp(EU, r), null, 2)).join('\n\n') || 'Nada enviado.';
+    $('folha').hidden = false; $('fecha').focus();
+  };
+  const fecha = () => { $('folha').hidden = true; $('ver').focus(); };
+  $('fecha').onclick = fecha;
+  $('folha').onclick = e => { if (e.target === $('folha')) fecha(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('folha').hidden) fecha(); });
+  comeca();
+}
+
+iniciaDemo({ criar: () => Cosmeticos.criaBot(), arte: arteCosmeticos, abertura: ['Oi'] });
+</script></body></html>

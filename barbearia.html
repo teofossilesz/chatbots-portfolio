@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barbearia Tesoura Preta</title>
+<meta name="description" content="Escreva do seu jeito, como &quot;degradê sábado às 15h&quot;. O assistente confere a agenda, marca, remarca e cancela. Demo de chatbot para WhatsApp com loja fictícia.">
+<meta name="theme-color" content="#7a1a26">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600&display=swap">
+<style>:root{color-scheme:light;--fundo:#1d090d;--fundo-tinta:#f7ece6;--papel:#f8f1ec;--tinta:#2a0d12;--barra:#7a1a26;--barra-tinta:#fff6f1;--realce:#8fd0c0;--realce-tinta:#1d090d;--bot:#eaddd5;--eu:#7a1a26;--eu-tinta:#fff;--cartao:#2a0d12;--cartao-tinta:#f8f1ec;--corte:#7d5a60;--acao:#a01f2e;--linha:#cdb8af;--campo:#fff;--foco:#2f8f7b;--texto:Barlow,"Helvetica Neue",Arial,sans-serif;--marca:400 20px Anton,Impact,"Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--fundo);color:var(--tinta);font:16px/1.45 var(--texto);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.app{height:100vh;height:100dvh;display:flex}
+.vitrine{display:none}
+.chat{flex:1;display:flex;flex-direction:column;background:var(--papel);position:relative;overflow:hidden}
+.topo{display:flex;align-items:center;gap:12px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--barra);color:var(--barra-tinta);z-index:2}
+.avatar{width:44px;height:44px;border-radius:50%;flex:none;overflow:hidden;background:var(--realce)}
+.avatar svg{width:100%;height:100%;display:block}
+.quem{flex:1;line-height:1.2}.quem b{font:var(--marca);font-size:19px;display:block}.quem span{font-size:14px;opacity:.9}
+.topo button{background:none;border:0;width:44px;height:44px;border-radius:50%;padding:11px}
+.topo button:hover{background:rgba(255,255,255,.14)}
+.topo svg.i,.enviar svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#log{flex:1;overflow-y:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+#log>*{flex:none}
+.capa{border-radius:20px;overflow:hidden;margin-bottom:10px;background:var(--barra);color:var(--barra-tinta)}
+.capa svg{display:block;width:100%;height:auto}
+.capa div{padding:12px 16px 14px}.capa b{font:var(--marca);font-size:25px;line-height:1.1;display:block}.capa span{font-size:14px;opacity:.92}
+.m{max-width:84%;align-self:flex-start;background:var(--bot);padding:9px 13px 7px;border-radius:5px 18px 18px 18px;white-space:pre-line;overflow-wrap:anywhere;animation:sobe .22s ease-out}
+.m time{display:block;text-align:right;font-size:13px;opacity:.72;line-height:1.2;margin-top:2px}
+.m.eu{align-self:flex-end;background:var(--eu);color:var(--eu-tinta);border-radius:18px 5px 18px 18px;margin-top:8px}
+.m.nota{align-self:center;background:none;text-align:center;font-size:14px}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}}
+.digita{display:flex;gap:5px;padding:15px 16px}.digita i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35;animation:pisca 1s infinite}.digita i:nth-child(2){animation-delay:.15s}.digita i:nth-child(3){animation-delay:.3s}
+@keyframes pisca{40%{opacity:1}}
+.cartao{width:min(100%,330px);align-self:flex-start;background:var(--cartao);color:var(--cartao-tinta);border-radius:16px;padding:15px 16px;animation:sobe .22s ease-out}
+.cartao h3{margin:0 0 6px;font:var(--marca);font-size:20px;line-height:1.15;display:flex;align-items:center;gap:9px}
+.cartao h3 svg{width:26px;height:26px;flex:none}
+.cartao p{display:flex;justify-content:space-between;gap:16px;margin:0;padding:7px 0;border-top:1px dashed var(--corte)}
+.cartao p span:last-child{text-align:right;font-weight:600}
+.cartao .total{font-size:19px;border-top:2px solid currentColor;margin-top:3px;padding-bottom:0}
+.ficha{width:min(100%,300px);align-self:flex-start;background:var(--cartao);color:var(--cartao-tinta);border-radius:18px;overflow:hidden;animation:sobe .22s ease-out}
+.ficha svg{display:block;width:100%;height:190px}.ficha div{padding:12px 16px 15px}.ficha b{font:var(--marca);font-size:21px;line-height:1.15;display:block}.ficha strong{font-size:18px}.ficha p{margin:3px 0 0}
+.ops{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;animation:sobe .25s ease-out}
+.ops button{min-height:44px;border:1.5px solid var(--acao);background:var(--papel);color:var(--acao);border-radius:22px;padding:7px 16px;font-weight:600;text-align:left;line-height:1.2}
+.ops button:hover{background:var(--acao);color:var(--papel)}
+.ops small{display:block;font-weight:400;font-size:13px;margin-top:2px}
+.ops.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}.ops.horas button{text-align:center;padding:7px 4px;border-radius:12px;font-size:17px}
+.ops.dias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ops.dias button{border-radius:14px}
+.ops.fotos{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:4px 14px 8px;scroll-snap-type:x proximity;scroll-padding:14px}
+.ops.fotos button{flex:none;width:146px;padding:0 0 11px;border:0;border-radius:16px;background:var(--cartao);color:var(--cartao-tinta);overflow:hidden;scroll-snap-align:start;display:flex;flex-direction:column}
+.ops.fotos button span,.ops.fotos button small{padding:0 12px}.ops.fotos button span{margin-top:9px}.ops.fotos button small{font-size:15px;margin-top:auto;padding-top:4px}
+.ops.fotos svg{display:block;width:100%;height:118px}
+.frases{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}.frases::-webkit-scrollbar{display:none}
+.frases button{flex:none;border:0;min-height:44px;border-radius:12px;background:var(--bot);padding:0 14px;font-size:15px}
+form{display:flex;gap:8px;padding:8px 14px max(12px,env(safe-area-inset-bottom))}
+input{flex:1;height:48px;border:1.5px solid var(--linha);border-radius:24px;padding:0 18px;background:var(--campo);color:var(--tinta);-webkit-appearance:none}
+input::placeholder{color:inherit;opacity:.7}
+.enviar{width:48px;height:48px;flex:none;border:0;border-radius:50%;background:var(--acao);color:var(--papel);padding:13px}
+.aviso{font-size:13px;text-align:center;margin:0;padding:0 14px 4px}
+.sem-js{margin:0;padding:12px 14px;background:var(--realce);color:var(--realce-tinta)}
+.folha{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}.folha[hidden]{display:none}
+.folha>div{width:100%;max-height:86%;overflow-y:auto;background:var(--papel);border-radius:22px 22px 0 0;padding:18px 16px 24px}
+.folha h2{font:var(--marca);font-size:23px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.folha h2 button{font:600 16px var(--texto);background:none;border:1.5px solid var(--linha);border-radius:12px;min-height:44px;padding:0 14px}
+.folha dl{margin:0 0 12px}.folha dl div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--linha)}.folha dd{margin:0;font-weight:600;text-align:right}
+.folha p{margin:0 0 8px}.folha pre{margin:0;overflow:auto;max-height:230px;background:#17121c;color:#f3ecf5;border-radius:12px;padding:12px;font:13px/1.5 Menlo,ui-monospace,monospace}
+@media(min-width:860px){
+.app{max-width:1180px;margin:auto;padding:28px;gap:48px;align-items:center}
+.vitrine{display:block;flex:1.15;color:var(--fundo-tinta)}.vitrine svg{display:block;width:100%;height:auto;border-radius:28px}
+.vitrine h1{font:var(--marca);font-size:clamp(38px,4.6vw,58px);line-height:1.04;margin:24px 0 10px}.vitrine p{margin:0;font-size:18px;max-width:46ch}
+.chat{flex:none;width:410px;height:min(800px,calc(100vh - 56px));border-radius:30px;box-shadow:0 24px 60px rgba(0,0,0,.35)}.capa{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="app">
+<section class="vitrine"><svg viewBox="0 0 640 330" role="img" aria-label="Ilustração de uma barbearia"><defs><clipPath id="po"><rect x="66" y="66" width="46" height="168"/></clipPath><linearGradient id="es" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5f1ea"/><stop offset="1" stop-color="#86c9b9"/></linearGradient></defs>
+<path fill="#7a1a26" d="M0 0h640v330H0z"/><path fill="#69131f" d="M0 0h40v236h-40zM80 0h40v236h-40zM160 0h40v236h-40zM240 0h40v236h-40zM320 0h40v236h-40zM400 0h40v236h-40zM480 0h40v236h-40zM560 0h40v236h-40zM640 0h40v236h-40z"/>
+<path fill="#2a0d12" d="M0 262h640v68H0z"/><path fill="#3a141b" d="M-20 330l30-68h40l-26 68zM64 330l30-68h40l-26 68zM148 330l30-68h40l-26 68zM232 330l30-68h40l-26 68zM316 330l30-68h40l-26 68zM400 330l30-68h40l-26 68zM484 330l30-68h40l-26 68zM568 330l30-68h40l-26 68zM652 330l30-68h40l-26 68z"/>
+<rect x="60" y="44" width="58" height="24" rx="10" fill="#e9eeec"/><rect x="60" y="232" width="58" height="24" rx="10" fill="#b9c6c2"/><path fill="#f7f3ee" d="M66 66h46v168H66z"/><g clip-path="url(#po)"><path d="M60 86l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 108l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 130l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 152l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 174l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 196l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 218l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 240l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 262l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 284l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 306l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 328l58-34v13l-58 34z" fill="#2b5fae"/></g><path fill="#fff" opacity=".45" d="M72 66h8v168h-8z"/><circle cx="89" cy="36" r="13" fill="#f7f3ee"/>
+<rect x="196" y="28" width="250" height="176" rx="88" fill="#d9a441"/><rect x="206" y="38" width="230" height="156" rx="78" fill="url(#es)"/><path d="M262 176l78-132h34l-80 142z" fill="#fff" opacity=".35"/>
+<g><path fill="#160709" d="M296 292h50v-66h-50z"/><ellipse cx="321" cy="296" rx="66" ry="11" fill="#b9c6c2"/><ellipse cx="321" cy="292" rx="66" ry="10" fill="#e9eeec"/><path d="M262 108q0-18 18-18h82q18 0 18 18l8 92H254z" fill="#241015"/><path d="M274 112q0-10 10-10h74q10 0 10 10l6 82H268z" fill="#43202a"/><path d="M297 104l-4 90M321 104v90M345 104l4 90" stroke="#241015" stroke-width="3"/><rect x="290" y="62" width="62" height="32" rx="12" fill="#241015"/><rect x="240" y="196" width="162" height="34" rx="14" fill="#43202a"/><path d="M240 214h162v4q0 14-14 14H254q-14 0-14-14z" fill="#241015"/><rect x="226" y="164" width="22" height="46" rx="9" fill="#e9eeec"/><rect x="394" y="164" width="22" height="46" rx="9" fill="#b9c6c2"/></g>
+<path fill="#d9a441" d="M476 206h164v12H476z"/><path fill="#a87522" d="M476 218h164v7H476z"/>
+<g><rect x="492" y="120" width="42" height="86" rx="8" fill="#5fb8a5"/><rect x="492" y="120" width="13" height="86" rx="6" fill="#a9e0d0"/><rect x="497" y="104" width="32" height="18" rx="5" fill="#e9eeec"/><path d="M506 74h5v88h-5zM517 82h5v80h-5z" fill="#241015"/><rect x="546" y="146" width="34" height="60" rx="7" fill="#f7f3ee"/><path fill="#d3313c" d="M546 164h34v22h-34z"/><rect x="555" y="130" width="16" height="17" rx="4" fill="#241015"/><path d="M596 206v-34h28v34z" fill="#241015"/><path d="M594 172q-4-42 16-46 20 4 16 46z" fill="#f7f3ee"/><path d="M610 126q20 4 16 46h-10q4-30-6-46z" fill="#d8cfc4"/></g></svg><h1>Horário marcado sem sair da conversa</h1><p>Escreva do seu jeito, como "degradê sábado às 15h". O assistente confere a agenda, marca, remarca e cancela.</p></section>
+<main class="chat">
+<header class="topo"><div class="avatar"><svg viewBox="0 0 160 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#8fd0c0" d="M-60-60h280v240H-60z"/><circle cx="80" cy="62" r="50" fill="#b4e3d7"/><g transform="translate(80 62) rotate(-32)"><path d="M-6 6L-3-52Q4-50 6 4z" fill="#b9c6c2" transform="rotate(14)"/><path d="M6 6L3-52Q-4-50-6 4z" fill="#e9eeec" transform="rotate(-14)"/><g fill="none" stroke="#241015" stroke-width="7"><ellipse cx="-14" cy="30" rx="10" ry="14" transform="rotate(18 -14 30)"/><ellipse cx="14" cy="30" rx="10" ry="14" transform="rotate(-18 14 30)"/><path d="M-9 17L3 2M9 17L-3 2"/></g><circle r="4" fill="#d9a441"/></g></svg></div><div class="quem"><b>Barbearia Tesoura Preta</b><span>Assistente virtual</span></div>
+<button id="ver" type="button" aria-label="Ver bastidores" title="Bastidores"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></button>
+<button id="zera" type="button" aria-label="Recomeçar conversa" title="Recomeçar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></svg></button></header>
+<noscript><p class="sem-js">Esta prévia não roda a conversa. Abra o arquivo no navegador ou pelo link do site.</p></noscript>
+<div id="log" role="log" aria-live="polite"><div class="capa"><svg viewBox="0 0 640 330" role="img" aria-label="Ilustração de uma barbearia"><defs><clipPath id="po-c"><rect x="66" y="66" width="46" height="168"/></clipPath><linearGradient id="es-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5f1ea"/><stop offset="1" stop-color="#86c9b9"/></linearGradient></defs>
+<path fill="#7a1a26" d="M0 0h640v330H0z"/><path fill="#69131f" d="M0 0h40v236h-40zM80 0h40v236h-40zM160 0h40v236h-40zM240 0h40v236h-40zM320 0h40v236h-40zM400 0h40v236h-40zM480 0h40v236h-40zM560 0h40v236h-40zM640 0h40v236h-40z"/>
+<path fill="#2a0d12" d="M0 262h640v68H0z"/><path fill="#3a141b" d="M-20 330l30-68h40l-26 68zM64 330l30-68h40l-26 68zM148 330l30-68h40l-26 68zM232 330l30-68h40l-26 68zM316 330l30-68h40l-26 68zM400 330l30-68h40l-26 68zM484 330l30-68h40l-26 68zM568 330l30-68h40l-26 68zM652 330l30-68h40l-26 68z"/>
+<rect x="60" y="44" width="58" height="24" rx="10" fill="#e9eeec"/><rect x="60" y="232" width="58" height="24" rx="10" fill="#b9c6c2"/><path fill="#f7f3ee" d="M66 66h46v168H66z"/><g clip-path="url(#po-c)"><path d="M60 86l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 108l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 130l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 152l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 174l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 196l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 218l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 240l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 262l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 284l58-34v13l-58 34z" fill="#2b5fae"/><path d="M60 306l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 328l58-34v13l-58 34z" fill="#2b5fae"/></g><path fill="#fff" opacity=".45" d="M72 66h8v168h-8z"/><circle cx="89" cy="36" r="13" fill="#f7f3ee"/>
+<rect x="196" y="28" width="250" height="176" rx="88" fill="#d9a441"/><rect x="206" y="38" width="230" height="156" rx="78" fill="url(#es-c)"/><path d="M262 176l78-132h34l-80 142z" fill="#fff" opacity=".35"/>
+<g><path fill="#160709" d="M296 292h50v-66h-50z"/><ellipse cx="321" cy="296" rx="66" ry="11" fill="#b9c6c2"/><ellipse cx="321" cy="292" rx="66" ry="10" fill="#e9eeec"/><path d="M262 108q0-18 18-18h82q18 0 18 18l8 92H254z" fill="#241015"/><path d="M274 112q0-10 10-10h74q10 0 10 10l6 82H268z" fill="#43202a"/><path d="M297 104l-4 90M321 104v90M345 104l4 90" stroke="#241015" stroke-width="3"/><rect x="290" y="62" width="62" height="32" rx="12" fill="#241015"/><rect x="240" y="196" width="162" height="34" rx="14" fill="#43202a"/><path d="M240 214h162v4q0 14-14 14H254q-14 0-14-14z" fill="#241015"/><rect x="226" y="164" width="22" height="46" rx="9" fill="#e9eeec"/><rect x="394" y="164" width="22" height="46" rx="9" fill="#b9c6c2"/></g>
+<path fill="#d9a441" d="M476 206h164v12H476z"/><path fill="#a87522" d="M476 218h164v7H476z"/>
+<g><rect x="492" y="120" width="42" height="86" rx="8" fill="#5fb8a5"/><rect x="492" y="120" width="13" height="86" rx="6" fill="#a9e0d0"/><rect x="497" y="104" width="32" height="18" rx="5" fill="#e9eeec"/><path d="M506 74h5v88h-5zM517 82h5v80h-5z" fill="#241015"/><rect x="546" y="146" width="34" height="60" rx="7" fill="#f7f3ee"/><path fill="#d3313c" d="M546 164h34v22h-34z"/><rect x="555" y="130" width="16" height="17" rx="4" fill="#241015"/><path d="M596 206v-34h28v34z" fill="#241015"/><path d="M594 172q-4-42 16-46 20 4 16 46z" fill="#f7f3ee"/><path d="M610 126q20 4 16 46h-10q4-30-6-46z" fill="#d8cfc4"/></g></svg><div><b>Seu horário em menos de um minuto</b><span>Escreva do seu jeito, como "degradê sábado às 15h". O assistente confere a agenda, marca, remarca e cancela.</span></div></div></div>
+<div class="frases" id="frases"><button type="button">Degradê sábado às 15h</button><button type="button">Corte e barba amanhã</button><button type="button">Quanto custa?</button><button type="button">Quero remarcar</button></div>
+<form id="f"><input id="txt" autocomplete="off" maxlength="300" placeholder="Escreva uma mensagem" aria-label="Mensagem"><button class="enviar" aria-label="Enviar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button></form>
+<p class="aviso">Demonstração com loja fictícia</p>
+<div class="folha" id="folha" role="dialog" aria-label="Bastidores" hidden><div><h2>Bastidores<button id="fecha" type="button">Fechar</button></h2><dl id="info"></dl><p>Última resposta, no formato da API oficial do WhatsApp:</p><pre id="json" tabindex="0"></pre></div></div>
+</main></div>
+<script>
+// Traduz a resposta do bot para o formato da WhatsApp Cloud API.
+// Até 3 opções curtas viram botões; o resto vira lista (limites da Meta).
+(function (root, f) {
+  if (typeof module === 'object' && module.exports) module.exports = f; else root.paraWhatsApp = f;
+})(typeof self !== 'undefined' ? self : this, function (para, m) {
+  const base = { messaging_product: 'whatsapp', recipient_type: 'individual', to: para };
+  const ops = m.opcoes || [];
+  if (!ops.length) return { ...base, type: 'text', text: { body: m.texto } };
+  const botoes = ops.length <= 3 && ops.every(o => o.titulo.length <= 20 && !o.detalhe);
+  const interactive = botoes
+    ? { type: 'button', body: { text: m.texto }, action: { buttons: ops.map(o =>
+        ({ type: 'reply', reply: { id: o.id, title: o.titulo } })) } }
+    : { type: 'list', body: { text: m.texto }, action: { button: m.botaoLista || 'Ver opções', sections: [{ title: 'Opções',
+        rows: ops.map(o => ({ id: o.id, title: o.titulo, ...(o.detalhe && { description: o.detalhe }) })) }] } };
+  return { ...base, type: 'interactive', interactive };
+});
+// Cérebro do bot. Não sabe nada de WhatsApp nem de navegador:
+// recebe uma mensagem e devolve as respostas. Por isso o mesmo arquivo
+// roda no servidor (server.js) e na demo (barbearia.html).
+(function (root, fabrica) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica();
+  else root.Barbearia = fabrica();
+})(typeof self !== 'undefined' ? self : this, function () {
+  // ---------- Dados do negócio: mude aqui para outro cliente ----------
+  const LOJA = {
+    nome: 'Barbearia Tesoura Preta',
+    endereco: 'Rua das Palmeiras, 555, Centro',
+    fuso: 'America/Sao_Paulo',
+    fechado: [0, 1], // domingo e segunda
+    horas: [9, 10, 11, 13, 14, 15, 16, 17, 18],
+    // "palavras" é como o bot reconhece o serviço numa frase; vale o primeiro que bater
+    servicos: [
+      { id: 'combo', nome: 'Corte + barba', preco: 85, arte: 'combo', palavras: /\bcombo\b|(cort|cabelo|degrade).*\bbarba\b|\bbarba\b.*(cort|cabelo|degrade)/ },
+      { id: 'degrade', nome: 'Degradê', preco: 60, arte: 'maquina', palavras: /\bdegrade|\bfade\b/ },
+      { id: 'corte', nome: 'Corte clássico', preco: 50, arte: 'tesoura', palavras: /\bcort|\bcabelo/ },
+      { id: 'barba', nome: 'Barba', preco: 40, arte: 'navalha', palavras: /\bbarba\b/ },
+      { id: 'sobrancelha', nome: 'Sobrancelha', preco: 20, arte: 'pente', palavras: /\bsobrancelha/ },
+    ],
+  };
+  const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+  // ---------- Ajudantes ----------
+  const limpa = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const servico = id => LOJA.servicos.find(s => s.id === id);
+  const reais = v => 'R$ ' + v + ',00';
+  const maisDias = (dia, n) => {
+    const d = new Date(dia + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const diaSemana = dia => new Date(dia + 'T12:00:00Z').getUTCDay();
+  const mostraDia = dia => SEMANA[diaSemana(dia)] + ', ' + dia.slice(8) + '/' + dia.slice(5, 7);
+  // Data e hora no fuso da loja, mesmo que o servidor esteja em outro país
+  const agoraNaLoja = data => {
+    const p = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: LOJA.fuso, year: 'numeric', month: '2-digit',
+      day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(data).forEach(x => p[x.type] = x.value);
+    return { dia: p.year + '-' + p.month + '-' + p.day, hora: +p.hour };
+  };
+
+  // ---------- Entender: tira serviço, dia e hora de uma frase livre ----------
+  function entende(texto, hoje) {
+    const t = limpa(texto), r = {};
+    const sv = LOJA.servicos.find(x => x.palavras.test(t));
+    if (sv) r.servico = sv.id;
+
+    const data = t.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+    const sem = SEMANA.findIndex(s => new RegExp('\\b' + limpa(s) + '\\b').test(t));
+    if (/depois de amanha/.test(t)) r.dia = maisDias(hoje, 2);
+    else if (/\bamanha\b/.test(t)) r.dia = maisDias(hoje, 1);
+    else if (/\bhoje\b/.test(t)) r.dia = hoje;
+    else if (data) {
+      const md = '-' + data[2].padStart(2, '0') + '-' + data[1].padStart(2, '0');
+      r.dia = hoje.slice(0, 4) + md;
+      if (r.dia < hoje) r.dia = (+hoje.slice(0, 4) + 1) + md;
+      if (isNaN(new Date(r.dia + 'T12:00:00Z'))) delete r.dia;
+    } else if (sem >= 0) r.dia = maisDias(hoje, (sem - diaSemana(hoje) + 7) % 7);
+
+    const h = t.match(/\b(\d{1,2})\s*(?:horas?|h|:)\s*(\d{2})?\b/) || t.match(/\bas\s+(\d{1,2})\b/);
+    if (h) {
+      r.hora = +h[1];
+      if (r.hora >= 1 && r.hora <= 7) r.hora += 12; // "às 3" = 15h
+      if (+h[2]) r.quebrada = true;                  // 15:30
+    }
+    return r;
+  }
+
+  // ---------- O bot ----------
+  // agenda: lista de { cliente, servico, dia, hora }
+  // salvar: chamada sempre que a agenda muda
+  function criaBot({ registros: agenda = [], salvar = () => {}, agora = () => new Date() } = {}) {
+    const sessoes = new Map();
+
+    const livres = dia => {
+      const a = agoraNaLoja(agora());
+      if (dia < a.dia || LOJA.fechado.includes(diaSemana(dia))) return [];
+      return LOJA.horas.filter(h => (dia > a.dia || h > a.hora) &&
+        !agenda.some(x => x.dia === dia && x.hora === h));
+    };
+    const proximosDias = () => {
+      const lista = [], hoje = agoraNaLoja(agora()).dia;
+      for (let i = 0; i < 14 && lista.length < 6; i++) {
+        const d = maisDias(hoje, i);
+        if (livres(d).length) lista.push(d);
+      }
+      return lista;
+    };
+    const marcado = cliente => {
+      const a = agoraNaLoja(agora());
+      return agenda.find(x => x.cliente === cliente && (x.dia > a.dia || (x.dia === a.dia && x.hora > a.hora)));
+    };
+    const tira = item => { const i = agenda.indexOf(item); if (i >= 0) agenda.splice(i, 1); };
+
+    function menu(s, texto) {
+      s.etapa = 'menu'; s.pedido = {};
+      return { texto, botaoLista: 'Ver opções', opcoes: [
+        { id: 'agendar', titulo: 'Agendar horário' },
+        { id: 'precos', titulo: 'Ver preços' },
+        { id: 'meu', titulo: 'Meu horário' },
+        { id: 'local', titulo: 'Endereço e horários' },
+        { id: 'humano', titulo: 'Falar com atendente' },
+      ] };
+    }
+
+    // Olha o que já sabe e pergunta só o que falta
+    function proximaPergunta(s) {
+      const p = s.pedido;
+      if (!p.servico) {
+        s.etapa = 'servico';
+        return { texto: 'Bora! Qual serviço vai ser?', botaoLista: 'Ver serviços', opcoes: LOJA.servicos.map(x =>
+          ({ id: 'servico:' + x.id, titulo: x.nome, detalhe: reais(x.preco), arte: x.arte })) };
+      }
+      let aviso = '';
+      if (p.dia && !livres(p.dia).length) {
+        aviso = LOJA.fechado.includes(diaSemana(p.dia))
+          ? 'A gente não abre ' + (diaSemana(p.dia) ? 'na segunda' : 'no domingo') + '. '
+          : 'Não tenho vaga em ' + mostraDia(p.dia) + '. ';
+        delete p.dia;
+      }
+      if (!p.dia) {
+        const dias = proximosDias();
+        if (!dias.length) return menu(s, 'Estamos sem vaga nas próximas duas semanas. Posso ajudar com outra coisa?');
+        s.etapa = 'dia';
+        return { texto: aviso + 'Qual dia fica melhor?', botaoLista: 'Escolher dia', opcoes: dias.map(d =>
+          ({ id: 'dia:' + d, titulo: mostraDia(d), detalhe: livres(d).length + (livres(d).length > 1 ? ' horários livres' : ' horário livre') })) };
+      }
+      if (p.hora != null && (p.quebrada || !livres(p.dia).includes(p.hora))) {
+        aviso = p.quebrada ? 'Só marco em hora cheia. ' : 'Às ' + p.hora + 'h não dá. ';
+        delete p.hora;
+      }
+      delete p.quebrada;
+      if (p.hora == null) {
+        s.etapa = 'hora';
+        return { texto: aviso + 'Horários livres em ' + mostraDia(p.dia) + ':', botaoLista: 'Escolher hora',
+          opcoes: livres(p.dia).map(h => ({ id: 'hora:' + h, titulo: h + 'h' })) };
+      }
+      s.etapa = 'confirmar';
+      const sv = servico(p.servico);
+      return { texto: 'Confere pra mim:\n' + sv.nome + ', ' + reais(sv.preco) + '\n' + mostraDia(p.dia) + ', às ' + p.hora + 'h',
+        cartao: { titulo: 'Confere pra mim', linhas: [['Serviço', sv.nome], ['Dia', mostraDia(p.dia)], ['Hora', p.hora + 'h']], total: reais(sv.preco) },
+        opcoes: [{ id: 'sim', titulo: 'Confirmar' }, { id: 'outro', titulo: 'Mudar horário' }, { id: 'nao', titulo: 'Desistir' }] };
+    }
+
+    function meuHorario(s, cliente) {
+      const m = marcado(cliente);
+      if (!m) return menu(s, 'Você não tem horário marcado. Quer agendar?');
+      s.etapa = 'meu'; s.pedido = {};
+      return { texto: 'Você tem ' + servico(m.servico).nome.toLowerCase() + ' marcado para ' + mostraDia(m.dia) + ', às ' + m.hora + 'h.',
+        opcoes: [{ id: 'remarcar', titulo: 'Remarcar' }, { id: 'desmarcar', titulo: 'Cancelar horário' }, { id: 'menu', titulo: 'Voltar ao menu' }] };
+    }
+
+    // Texto digitado -> id da opção, quando a pessoa escreve em vez de tocar
+    function achaOpcao(s, t) {
+      const ops = s.opcoes || [];
+      const igual = ops.find(o => limpa(o.titulo) === t);
+      if (igual) return igual.id;
+      if (/^\d{1,2}$/.test(t)) {
+        if (s.etapa === 'hora') return 'hora:' + (+t >= 1 && +t <= 7 ? +t + 12 : +t);
+        if (ops[t - 1]) return ops[t - 1].id;
+      }
+      if (s.etapa === 'confirmar') {
+        if (/^(sim|s|isso|pode|confirm\w*|ok|blz|beleza|fechado)\b/.test(t)) return 'sim';
+        if (/^(nao|n|desist\w*)\b/.test(t)) return 'nao';
+      }
+      if (/^(menu|voltar|inicio|sair)$/.test(t)) return 'menu';
+      if (/\b(atendente|humano|pessoa)\b/.test(t)) return 'humano';
+      if (/\b(remarcar|desmarcar|cancel\w*)\b/.test(t)) return ['servico', 'dia', 'hora', 'confirmar'].includes(s.etapa) ? 'nao' : 'meu';
+      if (/\bmeu (horario|agendamento)\b|\bmarcado\b/.test(t)) return 'meu';
+      if (/\b(precos?|valor(es)?|quanto)\b/.test(t)) return 'precos';
+      if (/\b(endereco|onde|local|abre\w*|aberto|funciona\w*)\b/.test(t)) return 'local';
+      return null;
+    }
+
+    function responde(cliente, entrada, nome) {
+      const s = sessoes.get(cliente) || { etapa: 'novo', pedido: {} };
+      sessoes.set(cliente, s);
+      const t = limpa(entrada.texto || '');
+      const id = entrada.id || achaOpcao(s, t);
+
+      if (s.etapa === 'humano' && id !== 'menu') return []; // o atendente assumiu
+      if (id === 'menu') return [menu(s, 'Como posso ajudar?')];
+      if (id === 'humano') {
+        s.etapa = 'humano'; s.pedido = {};
+        return [{ texto: 'Certo, vou chamar um atendente e paro de responder por aqui. Pra voltar pro bot, escreva "menu".' }];
+      }
+      if (id === 'precos') return [{ ...menu(s, LOJA.servicos.map(x => x.nome + ': ' + reais(x.preco)).join('\n')),
+        cartao: { titulo: 'Tabela de preços', linhas: LOJA.servicos.map(x => [x.nome, reais(x.preco)]) } }];
+      if (id === 'local') return [menu(s, LOJA.endereco + '.\nAbrimos de terça a sábado, das 9h às 12h e das 13h às 19h.')];
+      if (id === 'meu') return [meuHorario(s, cliente)];
+      if (id === 'nao') return [menu(s, 'Tudo bem, não marquei nada novo. Posso ajudar com outra coisa?')];
+      if (id === 'desmarcar') {
+        const m = marcado(cliente);
+        if (m) { tira(m); salvar(agenda); }
+        return [menu(s, m ? 'Horário cancelado. Quer mais alguma coisa?' : 'Você não tem horário marcado.')];
+      }
+      if (id === 'remarcar') {
+        const m = marcado(cliente);
+        if (!m) return [meuHorario(s, cliente)];
+        s.pedido = { servico: m.servico, remarcando: true }; // o antigo só sai quando o novo for confirmado
+        return [proximaPergunta(s)];
+      }
+      if (id === 'outro' && s.pedido.servico) {
+        delete s.pedido.dia; delete s.pedido.hora;
+        return [proximaPergunta(s)];
+      }
+      if (id === 'sim' && s.etapa === 'confirmar') {
+        const p = s.pedido;
+        if (!livres(p.dia).includes(p.hora)) return [proximaPergunta(s)]; // alguém pegou a vaga antes
+        const antigo = marcado(cliente);
+        if (antigo) tira(antigo);
+        agenda.push({ cliente, nome: nome || '', servico: p.servico, dia: p.dia, hora: p.hora });
+        salvar(agenda);
+        s.etapa = 'menu'; s.pedido = {};
+        return [{ texto: 'Marcado! Te esperamos ' + mostraDia(p.dia) + ', às ' + p.hora + 'h, na ' + LOJA.endereco + '.',
+          cartao: { feito: true, titulo: 'Horário marcado', linhas: [['Serviço', servico(p.servico).nome], ['Dia', mostraDia(p.dia)], ['Hora', p.hora + 'h'], ['Onde', LOJA.endereco]] },
+          opcoes: [{ id: 'meu', titulo: 'Meu horário' }, { id: 'menu', titulo: 'Voltar ao menu' }] }];
+      }
+
+      // Agendamento: junta o que veio do botão ou da frase com o que já sabia
+      const [campo, valor] = String(id || '').split(':');
+      const novo = valor ? { [campo]: campo === 'hora' ? +valor : valor }
+        : entende(t, agoraNaLoja(agora()).dia);
+      const quer = id === 'agendar' || Object.keys(novo).length || /\b(agend|marc|horario|vaga)/.test(t);
+      if (quer) {
+        if (marcado(cliente) && !s.pedido.remarcando) return [meuHorario(s, cliente)];
+        Object.assign(s.pedido, novo);
+        return [proximaPergunta(s)];
+      }
+
+      if (s.etapa === 'novo' || /^(oi|ola|opa|eai|e ai|bom dia|boa tarde|boa noite)\b/.test(t))
+        return [menu(s, 'Oi' + (nome ? ', ' + nome : '') + '! Aqui é o assistente virtual da ' + LOJA.nome + '. Como posso ajudar?')];
+      if (/\b(obrigad\w*|valeu|vlw)\b/.test(t)) return [{ texto: 'Por nada! Se precisar, é só chamar.' }];
+      if (['servico', 'dia', 'hora', 'confirmar'].includes(s.etapa)) {
+        const q = proximaPergunta(s);
+        q.texto = 'Não entendi. ' + q.texto;
+        return [q];
+      }
+      return [menu(s, 'Não entendi. Escolha uma opção ou escreva algo como "corte sábado às 15h".')];
+    }
+
+    return {
+      registros: agenda,
+      // O que mostrar no painel "Bastidores" da demo
+      resumo(c) {
+        const p = this.sessao(c).pedido, m = marcado(c);
+        return [['Serviço', p.servico && servico(p.servico).nome], ['Dia', p.dia && mostraDia(p.dia)],
+          ['Hora', p.hora != null && p.hora + 'h'], ['Na agenda', m && mostraDia(m.dia) + ', ' + m.hora + 'h']];
+      },
+      sessao: c => sessoes.get(c) || { etapa: 'novo', pedido: {} },
+      responde(cliente, entrada, nome) {
+        const r = responde(cliente, entrada, nome);
+        const ultima = r[r.length - 1];
+        if (ultima) sessoes.get(cliente).opcoes = ultima.opcoes || [];
+        return r;
+      },
+    };
+  }
+
+  return { LOJA, criaBot, maisDias, agoraNaLoja };
+});
+function arteBarbearia(nome) {
+  const lamina = '#e9eeec', sombra = '#b9c6c2', cabo = '#241015';
+  const itens = {
+    tesoura: `<g transform="translate(80 62) rotate(-32)"><path d="M-6 6L-3-52Q4-50 6 4z" fill="${sombra}" transform="rotate(14)"/><path d="M6 6L3-52Q-4-50-6 4z" fill="${lamina}" transform="rotate(-14)"/><g fill="none" stroke="${cabo}" stroke-width="7"><ellipse cx="-14" cy="30" rx="10" ry="14" transform="rotate(18 -14 30)"/><ellipse cx="14" cy="30" rx="10" ry="14" transform="rotate(-18 14 30)"/><path d="M-9 17L3 2M9 17L-3 2"/></g><circle r="4" fill="#d9a441"/></g>`,
+    navalha: `<g transform="translate(76 64) rotate(-24)"><path d="M-6-4h58q7 0 7 7v15H2q-8 0-8-8z" fill="${lamina}"/><path d="M-6 9h65v9H2q-8 0-8-9z" fill="${sombra}"/><path d="M-4 2q-34 4-52 34-3 8 5 9 6 0 9-6Q-26 16 2 12z" fill="${cabo}"/><circle cx="-3" cy="6" r="4" fill="#d9a441"/></g>`,
+    maquina: `<g transform="translate(80 62) rotate(18)"><rect x="-17" y="-26" width="34" height="78" rx="14" fill="${cabo}"/><rect x="-17" y="-26" width="13" height="78" rx="6.500" fill="#4a2730"/><rect x="-5" y="-6" width="10" height="20" rx="5" fill="#d9a441"/><path d="M-20-40h40l-3 16h-34z" fill="${sombra}"/><path d="M-20-40v-9h4v6h4v-6h4v6h4v-6h4v6h4v-6h4v6h4v-6h4v6h4v-6h4v9z" fill="${lamina}"/></g>`,
+    pente: `<g transform="translate(80 60) rotate(-20)"><rect x="-52" y="-18" width="104" height="14" rx="6" fill="${cabo}"/>${Array.from({ length: 16 }, (_, i) => `<rect x="${-49 + i * 6.3}" y="-6" width="3.600" height="${i < 8 ? 30 : 26}" rx="1.500" fill="${cabo}"/>`).join('')}<rect x="-48" y="-16" width="96" height="3" rx="1.500" fill="#6b3a45"/></g>`,
+  };
+  itens.combo = `<g transform="translate(-14 6) scale(.74)">${itens.tesoura}</g><g transform="translate(52 26) scale(.64)">${itens.navalha}</g>`;
+  return `<svg viewBox="0 0 160 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#8fd0c0" d="M-60-60h280v240H-60z"/><circle cx="80" cy="62" r="50" fill="#b4e3d7"/>${itens[nome] || ''}</svg>`;
+}
+// Cena da capa: bancada com poste, espelho, cadeira e frascos
+function cenaBarbearia() {
+  return `<svg viewBox="0 0 640 330" role="img" aria-label="Ilustração de uma barbearia"><defs><clipPath id="po"><rect x="66" y="66" width="46" height="168"/></clipPath><linearGradient id="es" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5f1ea"/><stop offset="1" stop-color="#86c9b9"/></linearGradient></defs>
+<path fill="#7a1a26" d="M0 0h640v330H0z"/><path fill="#69131f" d="${Array.from({ length: 9 }, (_, i) => `M${i * 80} 0h40v236h-40z`).join('')}"/>
+<path fill="#2a0d12" d="M0 262h640v68H0z"/><path fill="#3a141b" d="${Array.from({ length: 9 }, (_, i) => `M${i * 84 - 20} 330l30-68h40l-26 68z`).join('')}"/>
+<rect x="60" y="44" width="58" height="24" rx="10" fill="#e9eeec"/><rect x="60" y="232" width="58" height="24" rx="10" fill="#b9c6c2"/><path fill="#f7f3ee" d="M66 66h46v168H66z"/><g clip-path="url(#po)">${Array.from({ length: 6 }, (_, i) => `<path d="M60 ${86 + i * 44}l58-34v16l-58 34z" fill="#d3313c"/><path d="M60 ${108 + i * 44}l58-34v13l-58 34z" fill="#2b5fae"/>`).join('')}</g><path fill="#fff" opacity=".45" d="M72 66h8v168h-8z"/><circle cx="89" cy="36" r="13" fill="#f7f3ee"/>
+<rect x="196" y="28" width="250" height="176" rx="88" fill="#d9a441"/><rect x="206" y="38" width="230" height="156" rx="78" fill="url(#es)"/><path d="M262 176l78-132h34l-80 142z" fill="#fff" opacity=".35"/>
+<g><path fill="#160709" d="M296 292h50v-66h-50z"/><ellipse cx="321" cy="296" rx="66" ry="11" fill="#b9c6c2"/><ellipse cx="321" cy="292" rx="66" ry="10" fill="#e9eeec"/><path d="M262 108q0-18 18-18h82q18 0 18 18l8 92H254z" fill="#241015"/><path d="M274 112q0-10 10-10h74q10 0 10 10l6 82H268z" fill="#43202a"/><path d="M297 104l-4 90M321 104v90M345 104l4 90" stroke="#241015" stroke-width="3"/><rect x="290" y="62" width="62" height="32" rx="12" fill="#241015"/><rect x="240" y="196" width="162" height="34" rx="14" fill="#43202a"/><path d="M240 214h162v4q0 14-14 14H254q-14 0-14-14z" fill="#241015"/><rect x="226" y="164" width="22" height="46" rx="9" fill="#e9eeec"/><rect x="394" y="164" width="22" height="46" rx="9" fill="#b9c6c2"/></g>
+<path fill="#d9a441" d="M476 206h164v12H476z"/><path fill="#a87522" d="M476 218h164v7H476z"/>
+<g><rect x="492" y="120" width="42" height="86" rx="8" fill="#5fb8a5"/><rect x="492" y="120" width="13" height="86" rx="6" fill="#a9e0d0"/><rect x="497" y="104" width="32" height="18" rx="5" fill="#e9eeec"/><path d="M506 74h5v88h-5zM517 82h5v80h-5z" fill="#241015"/><rect x="546" y="146" width="34" height="60" rx="7" fill="#f7f3ee"/><path fill="#d3313c" d="M546 164h34v22h-34z"/><rect x="555" y="130" width="16" height="17" rx="4" fill="#241015"/><path d="M596 206v-34h28v34z" fill="#241015"/><path d="M594 172q-4-42 16-46 20 4 16 46z" fill="#f7f3ee"/><path d="M610 126q20 4 16 46h-10q4-30-6-46z" fill="#d8cfc4"/></g></svg>`;
+}
+// Tela da demo. Recebe o bot, os desenhos e as frases de exemplo da página.
+function iniciaDemo({ criar, arte, abertura }) {
+  const $ = i => document.getElementById(i), EU = '5500000000000';
+  const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const log = $('log'), capa = log.querySelector('.capa');
+  let bot, rodada = 0, fila = Promise.resolve(), ultimas = [];
+  const el = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto) e.textContent = texto; return e; };
+  const desenho = (nome, cor) => { const d = el('div'); d.innerHTML = arte(nome, cor); return d.firstElementChild; };
+  const desce = () => { log.scrollTop = log.scrollHeight; };
+  const espera = ms => new Promise(ok => setTimeout(ok, calmo ? 0 : ms));
+
+  function balao(texto, classe) {
+    const m = el('div', 'm ' + (classe || ''), texto);
+    if (classe !== 'nota') m.append(el('time', '', new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })));
+    log.append(m);
+  }
+  function cartao(c) {
+    const d = el('div', 'cartao'), h = el('h3');
+    if (c.feito) h.innerHTML = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="var(--acao)"/><path d="M7 13.5l4 4 8-8.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    h.append(c.titulo); d.append(h);
+    const linha = (a, b, k) => { const p = el('p', k); p.append(el('span', '', a), el('span', '', b)); d.append(p); };
+    c.linhas.forEach(l => linha(l[0], l[1]));
+    if (c.total) linha('Total', c.total, 'total');
+    log.append(d);
+  }
+  function ficha(p) {
+    const d = el('div', 'ficha'), t = el('div');
+    t.append(el('b', '', p.nome), el('strong', '', 'R$ ' + p.preco + ',00'), el('p', '', p.sobre));
+    d.append(desenho(p.arte, p.cor), t); log.append(d);
+  }
+  function opcoes(lista) {
+    const tipo = lista[0].arte ? 'fotos' : /^hora:/.test(lista[0].id) ? 'horas' : /^dia:/.test(lista[0].id) ? 'dias' : '';
+    const d = el('div', 'ops ' + tipo);
+    lista.forEach(o => {
+      const b = el('button'); b.type = 'button';
+      if (o.arte) b.append(desenho(o.arte, o.cor));
+      b.append(el('span', '', o.titulo));
+      if (o.detalhe) b.append(el('small', '', o.detalhe));
+      b.onclick = () => fala({ id: o.id, texto: o.titulo });
+      d.append(b);
+    });
+    log.append(d);
+  }
+  function mostra(r) {
+    if (r.produto) ficha(r.produto); else if (r.cartao) cartao(r.cartao); else balao(r.texto);
+    if (r.cartao && r.opcoes && r.opcoes.length > 3) balao('Posso ajudar com mais alguma coisa?');
+    if (r.opcoes) opcoes(r.opcoes);
+    desce();
+  }
+  function fala(entrada, rapido) {
+    const minha = rodada;
+    log.querySelectorAll('.ops').forEach(e => e.remove());
+    balao(entrada.texto, 'eu'); desce();
+    const rs = bot.responde(EU, entrada);
+    ultimas = rs;
+    fila = fila.then(async () => {
+      if (minha !== rodada) return;
+      if (rs.length && !rapido) {
+        const d = el('div', 'm digita'); d.innerHTML = '<i></i><i></i><i></i>'; log.append(d); desce();
+        await espera(650); d.remove();
+        if (minha !== rodada) return;
+      }
+      log.querySelectorAll('.ops').forEach(e => e.remove());
+      if (!rs.length) balao('O bot parou porque um atendente assumiu. Escreva "menu" para voltar.', 'nota');
+      rs.forEach(mostra); desce();
+    });
+  }
+  function comeca() {
+    rodada++; bot = criar();
+    log.replaceChildren(capa);
+    abertura.forEach(t => fala({ texto: t }, true));
+    fila.then(() => { log.scrollTop = 0; });
+  }
+  $('f').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); if (t) { $('txt').value = ''; fala({ texto: t }); } };
+  $('frases').onclick = e => { const b = e.target.closest('button'); if (b) fala({ texto: b.textContent }); };
+  $('zera').onclick = comeca;
+  $('ver').onclick = () => {
+    $('info').replaceChildren(...bot.resumo(EU).map(([k, v]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v || 'ainda não')); return d; }));
+    $('json').textContent = ultimas.map(r => JSON.stringify(paraWhatsApp(EU, r), null, 2)).join('\n\n') || 'Nada enviado.';
+    $('folha').hidden = false; $('fecha').focus();
+  };
+  const fecha = () => { $('folha').hidden = true; $('ver').focus(); };
+  $('fecha').onclick = fecha;
+  $('folha').onclick = e => { if (e.target === $('folha')) fecha(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('folha').hidden) fecha(); });
+  comeca();
+}
+
+iniciaDemo({ criar: () => {
+    const hoje = Barbearia.agoraNaLoja(new Date()).dia; // alguns horários de exemplo já ocupados
+    const registros = [[1,10],[1,14],[2,9],[2,16],[3,11],[3,17],[4,13],[5,10],[6,17]].map(([d, hora]) => ({ cliente: 'exemplo', servico: 'corte', dia: Barbearia.maisDias(hoje, d), hora }));
+    return Barbearia.criaBot({ registros });
+  }, arte: arteBarbearia, abertura: ['Oi'] });
+</script></body></html>
